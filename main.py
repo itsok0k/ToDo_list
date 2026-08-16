@@ -12,11 +12,9 @@ import sys
 
 
 
-
 def load_file(separator_char,file_name):
     to_do = {}
-    from_line_content = None
-
+    from_line_content =[]
     with open(file_name, "r") as file:
         lines = [line for line in file if line.strip()]
 
@@ -27,16 +25,14 @@ def load_file(separator_char,file_name):
         for current_line in file:
                 from_line_content=current_line.split(separator_char)
                 to_do[from_line_content[0]]=from_line_content[1]
-
     return to_do
 
 
 
-
 def detect_command(to_do,input_command,separator_char,file_name):
-    split_parameter=()
-    string_with_x=None
-    split_parameter_comma=None
+    split_parameter=[] #command,parameter(s)
+    string_with_x=[]
+    split_parameter_comma=[] #parameter(s)
     key=0
 
     match input_command:
@@ -77,7 +73,6 @@ def detect_command(to_do,input_command,separator_char,file_name):
 
 
 
-
 def print_instructions():
     print("  Commands:")
     print(" (s)how -shows all the tasks titles")
@@ -87,6 +82,43 @@ def print_instructions():
     print(" (e)xit -exits from the program(in terminal) and stops it")
 
 
+
+def check_input(input_text):
+    split_parameter2=[] #command,parameter(s)
+    split_parameter_comma2=[] #parameter(s)
+    string_with_parenthesis=[]
+    accepted_commands=["s","show","see","add","a","complete","delete","d","e","exit"]
+
+    if "("in input_text:
+        split_parameter2=input_text.split("(")
+        string_with_parenthesis=split_parameter2[1]
+        split_parameter2[1]=string_with_parenthesis.replace(")","")
+        split_parameter_comma2=split_parameter2[1].split(",")
+
+        if (split_parameter2[0]=="add" or split_parameter2[0]=="a") and len(split_parameter_comma2)!=2:
+            print(f"Error:{split_parameter2[0]} takes exactly 2 arguments({len(split_parameter_comma2)} given)")
+            sys.exit()
+
+        if ((split_parameter2[0]=="show" or split_parameter2[0]=="s") or (split_parameter2[0]=="exit" or split_parameter2[0]=="e")) and len(split_parameter_comma2)!=0:
+            print(f"Error:{split_parameter2[0]} takes exactly 0 arguments({len(split_parameter_comma2)} given)")
+            sys.exit()
+
+        if split_parameter2[0]=="see" and len(split_parameter_comma2)!=1:
+            print(f"Error:{split_parameter2[0]} takes exactly 2 arguments({len(split_parameter_comma2)} given)")
+            sys.exit()
+
+        if (split_parameter2[0]=="complete" or split_parameter2[0]=="d" or split_parameter2[0]=="delete") and len(split_parameter_comma2)!=1:
+            print(f"Error:{split_parameter2[0]} takes exactly 1 argument({len(split_parameter_comma2)} given)")
+            sys.exit()
+
+        if split_parameter2[0] not in accepted_commands:
+            print("Error:invalid command name")
+            sys.exit()
+
+    if "(" not in input_text:
+        if input_text not in accepted_commands:
+            print("Error:invalid command name")
+            sys.exit()
 
 
 def main():
@@ -99,8 +131,8 @@ def main():
 
     while True:
         input_command=input()
+        check_input(input_command)
         to_do=detect_command(to_do,input_command,separator_char,file_name)
-
 
 
 
