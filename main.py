@@ -34,44 +34,41 @@ def detect_command(to_do,input_command,separator_char,file_name):
     string_with_x=[]
     split_parameter_comma=[] #parameter(s)
     key=0
-    try:
-        match input_command:
-            case "s" | "show":
-                for key in to_do:
-                    print(key)
 
-            case "e" | "exit":
-                sys.exit(0)
+    match input_command:
+        case "s" | "show":
+            for key in to_do:
+                print(key)
 
-        if "("in input_command:
-            split_parameter=input_command.split("(")
-            string_with_x=split_parameter[1]
+        case "e" | "exit":
+            sys.exit(0)
 
-            split_parameter[1]=string_with_x.replace(")","")
-            split_parameter_comma=split_parameter[1].split(",")
+    if "("in input_command:
+        split_parameter=input_command.split("(")
+        string_with_x=split_parameter[1]
 
-            match split_parameter[0]:
-                case "see":
-                    print(to_do[split_parameter[1]])
+        split_parameter[1]=string_with_x.replace(")","")
+        split_parameter_comma=split_parameter[1].split(",")
 
-                case "a" | "add":
-                    split_parameter_comma=split_parameter[1].split(",")
-                    with open(file_name, "a", encoding="utf-8") as f:
-                        f.write(f"\n{split_parameter_comma[0]}-{split_parameter_comma[1]}")
+        match split_parameter[0]:
+            case "see":
+                print(to_do[split_parameter[1]])
 
-                case "complete" | "d" | "delete":
-                    with open(file_name, 'r') as fr:
-                        lines = fr.readlines()
+            case "a" | "add":
+                split_parameter_comma=split_parameter[1].split(",")
+                with open(file_name, "a", encoding="utf-8") as f:
+                    f.write(f"\n{split_parameter_comma[0]}-{split_parameter_comma[1]}")
 
-                        with open(file_name, 'w') as fw:
-                            for line in lines:
-                                if line.find(split_parameter[1]) == -1:
-                                    fw.write(line)
+            case "complete" | "d" | "delete":
+                with open(file_name, 'r') as fr:
+                    lines = fr.readlines()
 
-        to_do = load_file(separator_char, file_name)
-    except:
-        print("An error ocurred.Please review the command and check our Command formatting section.If it is from our system,please contact the developer.")
+                    with open(file_name, 'w') as fw:
+                        for line in lines:
+                            if line.find(split_parameter[1]) == -1:
+                                fw.write(line)
 
+    to_do = load_file(separator_char, file_name)
     return to_do
 
 
@@ -96,7 +93,6 @@ def main():
 
     while True:
         input_command=input()
-        check_input(input_command)
         to_do=detect_command(to_do,input_command,separator_char,file_name)
 
 
